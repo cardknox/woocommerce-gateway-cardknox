@@ -57,7 +57,7 @@ Visit [Sola](https://solapayments.com) to learn more.
 
 == Changelog ==
 
-= 1.2.94 =
+= 1.2.95 =
 
 - New: ACH payments at checkout.
 - Improved checkout security for saved cards, Apple Pay, Google Pay and 3DS payments.

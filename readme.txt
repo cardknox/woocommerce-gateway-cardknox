@@ -59,6 +59,13 @@ Visit [Sola](https://solapayments.com) to learn more.
 
 = 1.2.94 =
 
+- New: ACH payments at checkout.
+- Improved checkout security for saved cards, Apple Pay, Google Pay and 3DS payments.
+- Improved payment logging to better protect sensitive data.
+- Improved security for admin settings.
+
+= 1.2.94 =
+
 - Fixed checkout detection and payment initialization issues in Classic and Block Checkout.
 - Fixed Apple Pay and Google Pay quick checkout errors caused by invalid shipping methods.
 

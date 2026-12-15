@@ -33,26 +33,12 @@ Visit [Sola](https://solapayments.com) to learn more.
 
 == Screenshots ==
 
-01. screenshot-1.png
-02. screenshot-2.png
-03. screenshot-3.png
-04. screenshot-4.png
-05. screenshot-5.png
-06. screenshot-6.png
-07. screenshot-7.png
-08. screenshot-8.png
-09. screenshot-9.png
-10. screenshot-10.png
-11.screenshot-11.png
-12. screenshot-12.png
-13. screenshot-13.png
-14. screenshot-14.png
-15. screenshot-15.png
-16. screenshot-16.png
-17. screenshot-17.png
-18. screenshot-18.png
-19. screenshot-19.png
-20. screenshot-20.png
+1. Cards, Apple Pay and Google Pay in one checkout, with card details entered in secure Sola-hosted fields.
+2. Apple Pay and Google Pay, built in.
+3. A mobile-ready checkout for cards, Apple Pay and Google Pay.
+4. Set up in WooCommerce: Sola keys, capture mode, saved cards and 3D Secure.
+5. Every order shows the payment method, Sola reference number and card last four.
+6. Send full or partial refunds through Sola from the order screen.
 
 
 == Changelog ==

@@ -296,6 +296,123 @@ class WC_Gateway_Cardknox extends WC_Payment_Gateway_CC
     }
 
     /**
+     * Mask a saved Sola API key, showing only the last 4 characters.
+     *
+     * @param string $transaction_key Saved transaction key.
+     * @return string
+     */
+    public function get_masked_transaction_key($transaction_key)
+    {
+        $transaction_key = (string) $transaction_key;
+        $length          = strlen($transaction_key);
+
+        if (0 === $length) {
+            return '';
+        }
+
+        if ($length <= 4) {
+            return str_repeat('•', $length);
+        }
+
+        return str_repeat('•', $length - 4) . substr($transaction_key, -4);
+    }
+
+    /**
+     * Whether a submitted value is the masked saved-key placeholder.
+     *
+     * @param string $value Submitted field value.
+     * @param string $saved Saved transaction key.
+     * @return bool
+     */
+    private function is_masked_transaction_key_value($value, $saved)
+    {
+        $value = (string) $value;
+
+        if ('' === $value) {
+            return false;
+        }
+
+        if ($value === $this->get_masked_transaction_key($saved)) {
+            return true;
+        }
+
+        return false !== strpos($value, '•');
+    }
+
+    /**
+     * Render the Sola API Key field without putting the full saved key in HTML.
+     *
+     * @param string $key  Field key.
+     * @param array  $data Field data.
+     * @return string
+     */
+    public function generate_password_html($key, $data)
+    {
+        if ('transaction_key' !== $key) {
+            return parent::generate_password_html($key, $data);
+        }
+
+        $field_key = $this->get_field_key($key);
+        $defaults  = array(
+            'title'             => '',
+            'disabled'          => false,
+            'class'             => '',
+            'css'               => '',
+            'placeholder'       => '',
+            'type'              => 'text',
+            'desc_tip'          => false,
+            'description'       => '',
+            'custom_attributes' => array(),
+        );
+
+        $data          = wp_parse_args($data, $defaults);
+        $saved_key     = (string) $this->get_option($key);
+        $masked_key    = $this->get_masked_transaction_key($saved_key);
+        $has_saved_key = '' !== $saved_key;
+
+        ob_start();
+        ?>
+        <tr valign="top">
+            <th scope="row" class="titledesc">
+                <label for="<?php echo esc_attr($field_key); ?>"><?php echo wp_kses_post($data['title']); ?> <?php echo $this->get_tooltip_html($data); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></label>
+            </th>
+            <td class="forminp">
+                <fieldset>
+                    <legend class="screen-reader-text"><span><?php echo wp_kses_post($data['title']); ?></span></legend>
+                    <input class="input-text regular-input <?php echo esc_attr($data['class']); ?>" type="password" name="<?php echo esc_attr($field_key); ?>" id="<?php echo esc_attr($field_key); ?>" style="<?php echo esc_attr($data['css']); ?>" value="<?php echo esc_attr($masked_key); ?>" placeholder="<?php echo esc_attr($data['placeholder']); ?>" <?php disabled($data['disabled'], true); ?> <?php echo $this->get_custom_attribute_html($data); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> <?php echo $has_saved_key ? 'data-cardknox-saved-mask="1" data-cardknox-mask="' . esc_attr($masked_key) . '"' : ''; ?> />
+                    <?php echo $this->get_description_html($data); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                </fieldset>
+            </td>
+        </tr>
+        <?php
+
+        return ob_get_clean();
+    }
+
+    /**
+     * Keep the saved Sola API key when the settings form submits the masked placeholder.
+     *
+     * @param string $key   Field key.
+     * @param string $value Submitted value.
+     * @return string
+     */
+    public function validate_transaction_key_field($key, $value)
+    {
+        $value = is_null($value) ? '' : trim((string) $value);
+        $saved = (string) $this->get_option($key);
+
+        if ('' === $saved) {
+            return $value;
+        }
+
+        if ('' === $value || $this->is_masked_transaction_key_value($value, $saved)) {
+            return $saved;
+        }
+
+        return $value;
+    }
+
+    /**
      * Checks if the current page is the pay for order page and the current user is allowed to pay for the order.
      *
      * @return bool

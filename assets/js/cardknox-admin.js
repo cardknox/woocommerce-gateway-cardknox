@@ -73,11 +73,11 @@ jQuery(function ($) {
 
       $input.after($toggle);
 
-      $toggle.on("click", function (e) {
-        e.preventDefault();
+      const savedMask = $input.attr("data-cardknox-mask") || "";
+      let showingSavedMask =
+        $input.attr("data-cardknox-saved-mask") === "1" && savedMask !== "";
 
-        const showPlain = $input.attr("type") === "password";
-        $input.attr("type", showPlain ? "text" : "password");
+      const setToggleState = function (showPlain) {
         $toggle
           .find(".dashicons")
           .toggleClass("dashicons-visibility", !showPlain)
@@ -86,6 +86,45 @@ jQuery(function ($) {
           "aria-label",
           showPlain ? hidePasswordLabel : showPasswordLabel
         );
+      };
+
+      const restoreSavedMask = function () {
+        if (!savedMask) {
+          return;
+        }
+
+        $input.val(savedMask);
+        $input.attr("type", "password");
+        showingSavedMask = true;
+        setToggleState(false);
+      };
+
+      $input.on("focus", function () {
+        if (showingSavedMask) {
+          $input.val("");
+          showingSavedMask = false;
+          $input.attr("type", "password");
+          setToggleState(false);
+        }
+      });
+
+      $input.on("input", function () {
+        if ($input.val() !== savedMask) {
+          showingSavedMask = false;
+        }
+      });
+
+      $input.on("blur", function () {
+        if (savedMask && $.trim($input.val()) === "") {
+          restoreSavedMask();
+        }
+      });
+
+      $toggle.on("click", function (e) {
+        e.preventDefault();
+        const showPlain = $input.attr("type") === "password";
+        $input.attr("type", showPlain ? "text" : "password");
+        setToggleState(showPlain);
       });
     },
   };
